@@ -1,8 +1,10 @@
 # Data guide: disk images and reflectance spectra
 
 This document describes the files in `images-use/` and `reflectance-spectrum/`:
-their contents, array dimensions, units, and wavelength mapping. For processing
-instructions and stellar-calibration details, see [README.md](README.md).
+their contents, array dimensions, units, and wavelength mapping. Both
+directories are at the repository root. Processing scripts and disk-flux
+intermediates are in `photometry/photometry-disk-<aperture>/`. For processing
+instructions and stellar-calibration details, see [project-README.md](project-README.md).
 
 All dimensions and indices below follow **NumPy/Astropy order**, with zero-based
 indexing. Each file contains one primary FITS HDU with a 64-bit floating-point
@@ -169,8 +171,8 @@ from the GPI and SPHERE-H aperture in the same directory. The image cubes in
 
 ## Reading the data
 
-Run this example from the `photometry` directory, or set `root` to its absolute
-path. It reads existing files without changing them.
+Run this example from the repository root `HD32297-Reflectance/`, or set
+`root` to its absolute path. It reads existing files without changing them.
 
 ```python
 from pathlib import Path

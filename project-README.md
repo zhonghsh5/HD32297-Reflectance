@@ -7,6 +7,10 @@ stellar-calibration inputs. Apertures 0.8–1.1 additionally depend on retained
 SPHERE-YJ disk-flux files inside their aperture directories. No original-project
 checkout or `DebrisDiskFM` installation is required.
 
+For image and spectrum formats and units, see [ReadMe.md](ReadMe.md).
+All command examples below use Bash and run from the repository root
+`HD32297-Reflectance/`, unless stated otherwise.
+
 The workflow has two stages:
 
 1. Run the **available instrument scripts** to create disk-flux measurements.
@@ -29,9 +33,10 @@ copying or cleaning the project; the remaining scripts cannot recreate them.
 
 Use the same Python environment for installation and execution. The dependencies
 are NumPy, Astropy, and OpenCV, pinned in [requirements.txt](requirements.txt).
+Replace `/path/to/HD32297-Reflectance` with your local checkout path.
 
 ```bash
-cd /media/zhong/data1/HD32297/HD32297-2026-17-public/photometry
+cd /path/to/HD32297-Reflectance
 python -m pip install -r requirements.txt
 ```
 
@@ -41,7 +46,7 @@ instrument scripts:
 ```bash
 (
     set -e
-    aperture_dir="photometry-disk-0.4"
+    aperture_dir="photometry/photometry-disk-0.4"
     for instrument in GPI-J GPI-H GPI-K1 GPI-K2 SPHERE-H SPHERE-YJ; do
         python "${aperture_dir}/${instrument}.py"
     done
@@ -49,9 +54,9 @@ instrument scripts:
 )
 ```
 
-Run this block from the `photometry` directory. It stops if any command fails.
+Run this block from the repository root. It stops if any command fails.
 The parentheses keep `set -e` local to this block. Disk-flux measurements and
-diagnostics appear inside `photometry-disk-0.4/`. The three reflectance spectra
+diagnostics appear inside `photometry/photometry-disk-0.4/`. The three reflectance spectra
 appear inside `reflectance-spectrum/photometry-disk-0.4/`. Each aperture has its
 own spectrum subdirectory. Rerunning an aperture overwrites its existing outputs.
 
@@ -62,24 +67,27 @@ reuses the retained SPHERE-YJ file.
 ## Directory layout and input files
 
 ```text
-photometry/
-├── README.md
+HD32297-Reflectance/
+├── project-README.md     # Processing and calibration guide (this file)
+├── ReadMe.md             # GitHub landing page: image and spectrum data formats
 ├── requirements.txt
 ├── images-use/           # Six reduced disk images
 ├── images-use-std/       # Six pixel standard-deviation maps
 ├── wave/                 # Six wavelength arrays
 ├── stellar/              # Ten stellar parameter files
-├── reflectance-spectrum/ # Generated spectra, grouped by aperture directory
-├── photometry-disk-0.4/
-├── photometry-disk-0.5/
-├── photometry-disk-0.6/
-├── photometry-disk-0.7/
-├── photometry-disk-0.8/
-├── photometry-disk-0.9/
-├── photometry-disk-1.0/
-└── photometry-disk-1.1/
+├── photometry/           # Scripts, disk-flux measurements, and diagnostics
+│   ├── photometry-disk-0.4/
+│   ├── photometry-disk-0.5/
+│   ├── photometry-disk-0.6/
+│   ├── photometry-disk-0.7/
+│   ├── photometry-disk-0.8/
+│   ├── photometry-disk-0.9/
+│   ├── photometry-disk-1.0/
+│   └── photometry-disk-1.1/
+└── reflectance-spectrum/ # Spectra grouped by the same aperture directory names
 ```
 
+All aperture directories listed below are inside `photometry/`.
 Each aperture directory contains `GPI-J.py`, `GPI-H.py`, `GPI-K1.py`, `GPI-K2.py`,
 `SPHERE-H.py`, and `generate_reflectance.py`. `SPHERE-YJ.py` is present only in
 `photometry-disk-0.4` through `photometry-disk-0.7`.
@@ -225,7 +233,7 @@ all instruments use the range implied by the directory name.
 
 ## Running all apertures
 
-Run this block from the `photometry` directory. It executes all 44 available
+Run this block from the repository root. It executes all 44 available
 instrument scripts and all eight generators. For 0.8–1.1, it checks that the
 retained SPHERE-YJ input exists and regenerates only the other five instruments.
 The resulting SPHERE-YJ spectra for those directories still cover 0.4–0.8
@@ -235,7 +243,7 @@ arcseconds; they are not measurements of the corresponding outer apertures.
 (
     set -e
     for aperture in 0.4 0.5 0.6 0.7 0.8 0.9 1.0 1.1; do
-        aperture_dir="photometry-disk-${aperture}"
+        aperture_dir="photometry/photometry-disk-${aperture}"
         instruments=(GPI-J GPI-H GPI-K1 GPI-K2 SPHERE-H)
         case "$aperture" in
             0.4|0.5|0.6|0.7) instruments+=(SPHERE-YJ) ;;
@@ -253,8 +261,9 @@ arcseconds; they are not measurements of the corresponding outer apertures.
 
 Default data and output paths are based on the **script's location**, not the
 shell's current directory. Invoke a script by its absolute path to run it from
-elsewhere. When moving the project, keep the four data directories beside the
-aperture directories, or supply `--data-dir` explicitly. Also preserve the
+elsewhere. Keep the four shared data directories and `reflectance-spectrum/`
+at the repository root, with aperture directories inside `photometry/`.
+Use `--data-dir` explicitly if the shared inputs are stored elsewhere. Also preserve the
 retained SPHERE-YJ disk-flux inputs for 0.8–1.1.
 
 Explicit relative command-line paths are resolved from the shell's current
@@ -263,15 +272,15 @@ reflectance output location; use the generator's `--output-dir` for that.
 
 | Program | Option | Meaning and default |
 | --- | --- | --- |
-| Instrument scripts | `--data-dir` | Root containing the four shared data directories; defaults to the script directory's parent |
+| Instrument scripts | `--data-dir` | Root containing the four shared data directories; defaults to the repository root, two levels above the script directory |
 | Instrument scripts | `--output-dir` | Destination for disk-flux and diagnostic files; defaults to the script's own directory |
-| Reflectance generator | `--data-dir` | Root containing `stellar/`; defaults to the script directory's parent |
+| Reflectance generator | `--data-dir` | Root containing `stellar/`; defaults to the repository root, two levels above the script directory |
 | Reflectance generator | `--directory` | Disk-flux input directory; defaults to the script's own directory |
-| Reflectance generator | `--output-dir` | Reflectance destination; defaults to `reflectance-spectrum/<script directory name>/` under the script directory's parent |
+| Reflectance generator | `--output-dir` | Reflectance destination; defaults to `reflectance-spectrum/<script directory name>/` under the repository root |
 | Reflectance generator | `--check` | Calculate and validate reflectance without writing FITS files; still requires all six disk-flux inputs |
 
 For example, to rerun the five available instruments for 0.9 in a separate
-disk-flux directory, run this block from `photometry`. It first copies the
+disk-flux directory, run this block from the repository root. It first copies the
 retained SPHERE-YJ input. Spectra still go to
 `reflectance-spectrum/photometry-disk-0.9/`:
 
@@ -279,7 +288,7 @@ retained SPHERE-YJ input. Spectra still go to
 (
     set -e
     data_dir="$(pwd)"
-    aperture_dir="${data_dir}/photometry-disk-0.9"
+    aperture_dir="${data_dir}/photometry/photometry-disk-0.9"
     results_dir="${data_dir}/results/photometry-disk-0.9"
     test -f "${aperture_dir}/disk-flux-SPHERE-YJ-7.fits"
     mkdir -p "$results_dir"
@@ -303,8 +312,8 @@ script does not run the analysis.
 
 ## Output files
 
-Disk-flux and diagnostic files are written beside the instrument scripts by
-default. Reflectance files are written under `reflectance-spectrum/`, with one
+Disk-flux and diagnostic files are written beside the instrument scripts in
+`photometry/photometry-disk-<aperture>/` by default. Reflectance files are written under `reflectance-spectrum/`, with one
 subdirectory for each of `photometry-disk-0.4` through `photometry-disk-1.1`.
 Running all eight configurations produces **24 reflectance FITS files**,
 including four SPHERE-YJ spectra calculated from retained disk-flux inputs.
@@ -341,13 +350,13 @@ it does not change the requirement to use GPI `-all` files for stellar flux.
 
 ## Checks and troubleshooting
 
-Run these commands from `photometry` to display help or calculate reflectance
+Run these commands from the repository root to display help or calculate reflectance
 from existing inputs without writing files:
 
 ```bash
-python photometry-disk-0.9/GPI-H.py --help
-python photometry-disk-0.9/generate_reflectance.py --help
-python photometry-disk-0.9/generate_reflectance.py --check
+python photometry/photometry-disk-0.9/GPI-H.py --help
+python photometry/photometry-disk-0.9/generate_reflectance.py --help
+python photometry/photometry-disk-0.9/generate_reflectance.py --check
 ```
 
 - **Missing shared input:** check the four data directories and `--data-dir`.
