@@ -75,9 +75,11 @@ Uncertainty maps are separate files named
 units as the corresponding image cube and contain standard deviations;
 the photometry scripts square them to obtain variances.
 
-## `reflectance-spectrum/`: 24 calibrated spectrum files
+## `reflectance-spectrum/`: 20 calibrated spectrum files
 
-There are eight aperture subdirectories, each containing three FITS files:
+There are eight aperture subdirectories. Directories 0.4–0.7 each contain three
+FITS files (GPI, SPHERE-YJ, SPHERE-H). Directories 0.8–1.1 each contain two
+(GPI and SPHERE-H), with no SPHERE-YJ product:
 
 ```text
 reflectance-spectrum/
@@ -88,7 +90,7 @@ reflectance-spectrum/
 ├── photometry-disk-0.5/  # Same three filenames
 ├── photometry-disk-0.6/
 ├── photometry-disk-0.7/
-├── photometry-disk-0.8/
+├── photometry-disk-0.8/  # GPI and SPHERE-H only
 ├── photometry-disk-0.9/
 ├── photometry-disk-1.0/
 └── photometry-disk-1.1/
@@ -100,7 +102,7 @@ Read them with `fits.getdata(path)` and select columns by numerical index.
 | Filename | NumPy shape | Contents |
 | --- | --- | --- |
 | `final_reflectance_GPI_mean.fits` | `(134, 3)` | J, H, K1, K2 spectra concatenated, with three NaN separator rows |
-| `final_reflectance_SPHERE_mean.fits` | `(34, 3)` | SPHERE-YJ spectrum |
+| `final_reflectance_SPHERE_mean.fits` | `(34, 3)` | SPHERE-YJ spectrum; only in directories 0.4–0.7 |
 | `final_reflectance_SPHERE_mean_H.fits` | `(1, 3)` | One SPHERE-H measurement combining its two image planes |
 
 ### Column definitions and units
@@ -159,15 +161,15 @@ and outer bounds, in arcseconds, are:
 | `photometry-disk-0.5` | 0.5–0.6 | 0.5–0.6 |
 | `photometry-disk-0.6` | 0.6–0.7 | 0.6–0.7 |
 | `photometry-disk-0.7` | 0.7–0.8 | 0.7–0.8 |
-| `photometry-disk-0.8` | 0.8–0.9 | **0.4–0.8** |
-| `photometry-disk-0.9` | 0.9–1.0 | **0.4–0.8** |
-| `photometry-disk-1.0` | 1.0–1.1 | **0.4–0.8** |
-| `photometry-disk-1.1` | 1.1–1.2 | **0.4–0.8** |
+| `photometry-disk-0.8` | 0.8–0.9 | Not included |
+| `photometry-disk-0.9` | 0.9–1.0 | Not included |
+| `photometry-disk-1.0` | 1.0–1.1 | Not included |
+| `photometry-disk-1.1` | 1.1–1.2 | Not included |
 
-For directories 0.8–1.1, SPHERE-YJ spectra come from retained disk-flux files
-whose producing scripts were removed. Their 0.4–0.8 arcsecond aperture differs
-from the GPI and SPHERE-H aperture in the same directory. The image cubes in
-`images-use/` are shared inputs and do not themselves select an aperture.
+Directories 0.8–1.1 contain no SPHERE-YJ reflectance spectra, disk-flux
+measurements, or aperture masks. Their generators do not read SPHERE-YJ data.
+The shared SPHERE-YJ cube and calibration inputs remain available for 0.4–0.7.
+Image cubes in `images-use/` do not themselves select an aperture.
 
 ## Reading the data
 

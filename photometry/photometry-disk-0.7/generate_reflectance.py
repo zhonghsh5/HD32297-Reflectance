@@ -2,7 +2,7 @@
 """Build calibrated GPI and SPHERE reflectance spectra for one aperture.
 
 Run from any working directory once all six ``disk-flux-*.fits`` inputs are
-available beside this script. Apertures 0.8-1.1 reuse retained SPHERE-YJ inputs.
+available beside this script.
 Load stellar calibrations from the repository root, two levels above the script
 directory. Write spectra to ``reflectance-spectrum/<aperture-directory>/``
 under that root.

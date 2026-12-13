@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Build calibrated GPI and SPHERE reflectance spectra for one aperture.
+"""Build calibrated GPI and SPHERE-H reflectance spectra for one aperture.
 
-Run from any working directory once all six ``disk-flux-*.fits`` inputs are
-available beside this script. Apertures 0.8-1.1 reuse retained SPHERE-YJ inputs.
+Run from any working directory once all five ``disk-flux-*.fits`` inputs are
+available beside this script.
 Load stellar calibrations from the repository root, two levels above the script
 directory. Write spectra to ``reflectance-spectrum/<aperture-directory>/``
 under that root.
@@ -24,12 +24,10 @@ GPI_FILES = (
     "disk-flux-GPI-K2-14.fits",
 )
 SPHERE_H_FILE = "disk-flux-SPHERE-H-8.fits"
-SPHERE_YJ_FILE = "disk-flux-SPHERE-YJ-7.fits"
 
 GPI_STELLAR_SCALE = (1.92, 1.74, 2.12, 1.905)
 GPI_PIXEL_SCALE_MAS = 14.14
 SPHERE_H_PIXEL_SCALE_MAS = 12.25
-SPHERE_YJ_PIXEL_SCALE_MAS = 7.46
 MEAN_SIDES = np.array([0, 2])
 
 
@@ -166,37 +164,6 @@ def build_sphere_h(aperture_dir: Path, data_dir: Path) -> np.ndarray:
     return np.array([[wavelength[2], 1.0e6 * reflectance, 1.0e6 * error]])
 
 
-def build_sphere_yj(aperture_dir: Path, data_dir: Path) -> np.ndarray:
-    """Build an N-by-3 YJ reflectance table using the 2026-18 stellar calibration.
-
-    Remove the penultimate stellar channel to match the disk spectrum, then check
-    that the channel counts agree. Columns contain input wavelength, reflectance,
-    and uncertainty; the latter two are in arcsec^-2.
-    """
-    disk = read_required(aperture_dir / SPHERE_YJ_FILE)
-    stellar = read_required(data_dir / "stellar" / "SPHERE-YJ.fits")
-    stellar_index = 0
-    star_flux = stellar[:, stellar_index, 5]
-    star_error = stellar[:, stellar_index, 1]
-    # The stellar file has one channel absent from the reduced YJ disk cube.
-    star_flux = np.delete(star_flux, -2)
-    star_error = np.delete(star_error, -2)
-
-    disk_signal = mean_sides(disk[1])
-    disk_error = quadrature_mean(disk[3])
-    if disk_signal.shape != star_flux.shape:
-        raise ValueError(
-            "SPHERE-YJ disk and stellar spectra have different channel counts: "
-            f"{disk_signal.shape} versus {star_flux.shape}"
-        )
-    reflectance = disk_signal / star_flux / SPHERE_YJ_PIXEL_SCALE_MAS**2
-    fractional_error = np.sqrt(
-        relative_error(disk_signal, disk_error) ** 2 + relative_error(star_flux, star_error) ** 2
-    )
-    error = np.abs(reflectance) * fractional_error
-    return np.column_stack((disk[0, 2], 1.0e6 * reflectance, 1.0e6 * error))
-
-
 def write_fits_atomic(path: Path, data: np.ndarray) -> None:
     """Write a .fits.tmp file in the same directory, then replace the target FITS file."""
     temporary = path.with_suffix(path.suffix + ".tmp")
@@ -238,7 +205,7 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> None:
-    """Build and validate three reflectance products; write FITS unless --check is set."""
+    """Build and validate two reflectance products; write FITS unless --check is set."""
     args = parse_args()
     aperture_dir = args.directory.resolve()
     data_dir = args.data_dir.resolve()
@@ -246,7 +213,6 @@ def main() -> None:
 
     products = {
         "final_reflectance_GPI_mean.fits": build_gpi(aperture_dir, data_dir),
-        "final_reflectance_SPHERE_mean.fits": build_sphere_yj(aperture_dir, data_dir),
         "final_reflectance_SPHERE_mean_H.fits": build_sphere_h(aperture_dir, data_dir),
     }
     print(f"Reflectance output directory: {output_dir}")
