@@ -1,10 +1,63 @@
-# Data guide: disk images and reflectance spectra
+# HD 32297: disk images, reflectance spectra, and analysis code
 
-This document describes the files in `images-use/` and `reflectance-spectrum/`:
-their contents, array dimensions, units, and wavelength mapping. Both
-directories are at the repository root. Processing scripts and disk-flux
-intermediates are in `photometry/photometry-disk-<aperture>/`. For processing
-instructions and stellar-calibration details, see [project-README.md](project-README.md).
+This repository contains six reduced GPI/SPHERE image cubes, their calibration
+inputs, and 20 reflectance spectra for eight radial apertures. It also includes
+photometry scripts, figure notebooks, and the original reduction workflows with
+local copies of their NMF and DebrisDiskFM dependencies.
+
+This page describes the repository contents and the **units and array structure
+of the released images and spectra**. For photometry and stellar calibration,
+see [project-README.md](project-README.md). For raw-data reduction, see
+[reduction-code/README.md](reduction-code/README.md).
+
+## Repository contents
+
+| Path | Contents and use |
+| --- | --- |
+| [images-use/](images-use/) | Six reduced image cubes used for disk photometry |
+| [images-use-std/](images-use-std/) | Six matching pixel standard-deviation cubes |
+| [wave/](wave/) | Six wavelength arrays; channel selections are listed below |
+| [stellar/](stellar/) | Ten stellar-fit parameter files; GPI `-mean` files provide photometry PSF widths and `-all` files provide stellar-flux calibration |
+| [photometry/](photometry/) | 44 instrument photometry scripts, eight reflectance generators, and intermediate products |
+| [reflectance-spectrum/](reflectance-spectrum/) | 20 calibrated spectra grouped into eight aperture directories |
+| [figure-1-image/](figure-1-image/) | Figure 1 notebook, local stellar atmosphere model, and six-panel image PDF |
+| [figure-2-reflectance/](figure-2-reflectance/) | Figure 2 notebook and normalized-reflectance PDF/PNG |
+| [reduction-code/](reduction-code/) | Six cleaned, English-language NMF and disk-model fitting scripts, one per instrument |
+| [NMF_imagingJAX-main-negative-data/](NMF_imagingJAX-main-negative-data/) | Bundled local NMF source snapshot used by the reduction scripts |
+| [DebrisDiskFM-master/](DebrisDiskFM-master/) | Bundled local DebrisDiskFM source snapshot, documentation, and original license |
+
+## Choosing a workflow
+
+- **Read the released data:** use the array descriptions and Python example below.
+- **Regenerate photometry and reflectance:** follow the
+  [photometry quick start](project-README.md#quick-start). These scripts use the
+  four shared input directories inside this repository.
+- **Recreate Figure 1:** run all cells in
+  [figure-1-organized.ipynb](figure-1-image/figure-1-organized.ipynb).
+  It uses the local image cubes, wavelengths, stellar fits, and atmosphere model
+  to write `figure-1-image/fig-1.pdf` in mJy per square arcsecond.
+- **Recreate Figure 2:** run all cells in
+  [fig-2.ipynb](figure-2-reflectance/fig-2.ipynb). It reads the 20 local spectra and
+  writes `figure-2-reflectance/fig-2.pdf` and `fig-2.png`. Each region is normalized
+  at the finite GPI sample nearest 1.637 micrometers and offset vertically for
+  display. The displayed normalized curves differ from the stored spectra below.
+- **Repeat the original reduction:** follow the
+  [reduction instructions](reduction-code/README.md). The six scripts load the
+  bundled NMF and DebrisDiskFM source trees relative to their own location.
+  Raw observations and restart products are still required; their paths and the
+  output paths are relative to the reduction working directory. Importing these
+  scripts starts computation, so use them as documented entry scripts.
+
+Start Jupyter from the repository root or the relevant figure folder. Figure 1
+requires NumPy, Astropy, and Matplotlib; Figure 2 also requires SciPy. Jupyter is
+needed to run the notebooks interactively. The root `requirements.txt` covers
+photometry; reduction has additional dependencies described in its own guide.
+
+The bundled source trees were copied from the local `HD32297-2026-17` project.
+Their provenance and the comment-only NMF translations are recorded in
+[reduction-code/DEPENDENCIES.md](reduction-code/DEPENDENCIES.md).
+
+## Data conventions
 
 All dimensions and indices below follow **NumPy/Astropy order**, with zero-based
 indexing. Each file contains one primary FITS HDU with a 64-bit floating-point
